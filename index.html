@@ -81,19 +81,28 @@ body{background:#120a06;display:flex;justify-content:center}
 .tgt .a{height:64px;border-radius:8px;overflow:hidden;border:2px solid var(--ink);margin-bottom:4px;background:#eee}.tgt .a img{width:100%;height:100%;object-fit:cover;object-position:50% 25%}.tgt .a .em{font-size:34px;display:grid;place-items:center;height:100%}
 .tgt{overflow-wrap:anywhere}.tgt .pw{display:inline-block;background:var(--ink);color:#fff;border-radius:8px;padding:0 6px;margin-top:3px}
 .tip{display:flex;gap:8px;align-items:flex-start;background:#FFF6CC;border:3px solid var(--ink);border-radius:12px;padding:6px 8px;text-align:left;font-size:12.5px;font-weight:600}.tip img{width:40px;height:40px;border-radius:10px;border:2px solid var(--ink);flex:none}
-.card .art{height:62px;flex:none;background:#fff;border-bottom:2px solid var(--ink)}
+.card .art{height:56px;flex:none;background:#fff;border-bottom:2px solid var(--ink)}
 .card .art img{width:100%;height:100%;object-fit:cover;object-position:50% 25%}
 .card .art .em{display:grid;place-items:center;height:100%;font-size:34px}
 .card .cost,.card .pow{position:absolute;top:3px;width:26px;height:26px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;font-family:var(--display);font-size:16px;z-index:2}
 .card .cost{left:3px;background:var(--gold)}.card .pow{right:3px;color:#fff}
 .card.P .pow{background:var(--red)}.card.D .pow{background:var(--blue)}
-.card .nm{font-weight:800;font-size:11px;line-height:1.1;text-align:center;padding:3px 3px 1px}
-.card .kw{font-size:9.5px;font-weight:600;line-height:1.15;text-align:center;padding:0 4px;flex:1;overflow:hidden}
-.card .ty{font-size:8.5px;font-weight:800;text-transform:uppercase;text-align:center;padding:2px;background:var(--ink);color:#fff;letter-spacing:.3px}
+.card .nm{font-weight:800;font-size:12.5px;line-height:1.1;text-align:center;padding:3px 3px 1px}
+.card .kw{font-size:11px;font-weight:600;line-height:1.18;text-align:center;padding:0 4px;flex:1;overflow:hidden}
+.card .ty{font-size:9.5px;font-weight:800;text-transform:uppercase;text-align:center;padding:2px;background:var(--ink);color:#fff;letter-spacing:.3px}
 #rotate{display:none;position:fixed;inset:0;z-index:9999;background:#1c0f08;color:#fff;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px;font-family:var(--display);font-size:24px;letter-spacing:1px}
 #rotate .ph{width:54px;height:90px;border:5px solid var(--gold);border-radius:12px;animation:rot 1.6s ease-in-out infinite}
 @keyframes rot{0%,30%{transform:rotate(-90deg)}60%,100%{transform:rotate(0)}}
 @media (orientation:landscape) and (max-height:520px) and (pointer:coarse){#rotate{display:flex}}
+#cz{position:fixed;inset:0;z-index:9000;background:rgba(10,5,2,.78);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;cursor:zoom-out}
+#cz.show{display:flex}
+#cz .card{flex:none!important;width:250px!important;height:350px!important;transform:none!important;cursor:zoom-out;box-shadow:0 0 0 4px var(--gold),6px 8px 0 #000}
+#cz .card .art{height:130px}#cz .card .cost,#cz .card .pow{width:42px;height:42px;font-size:24px}#cz .card .tyb{top:110px;font-size:12px;padding:2px 8px}
+#cz .card .nm{font-size:19px;padding:8px 8px 4px}#cz .card .kw{font-size:15.5px;line-height:1.3;padding:0 12px}#cz .card .ty{font-size:12.5px;padding:5px}
+#cz .czx{max-width:300px;color:#fff;font-size:14px;line-height:1.35;text-align:center}#cz .czh{color:var(--gold);font-family:var(--display);font-size:15px;letter-spacing:1px}
+.card .zm{display:none;position:absolute;right:4px;top:34px;z-index:3;width:28px;height:28px;border-radius:50%;border:2px solid var(--ink);background:#fff;font-size:14px;place-items:center;box-shadow:1px 1px 0 #000}
+.card.sel .zm{display:grid}
+.chip{cursor:zoom-in}
 .drag{position:fixed;z-index:80;pointer-events:none;transform:translate(-50%,-60%) rotate(-4deg) scale(.9);opacity:.92}
 /* overlays */
 .ov{position:absolute;inset:0;z-index:30;background:rgba(8,6,4,.84);display:none;place-items:center;padding:14px}
@@ -235,7 +244,7 @@ body{background:#120a06;display:flex;justify-content:center}
 /* ===== COURTROOM (tablet/PC) ===== */
 @media (min-width:900px) and (min-aspect-ratio:1/1) and (max-height:820px){
  .bench{padding:5px 18px 0!important;gap:10px!important}.seat{padding-bottom:5px!important;gap:2px!important}.seat img{width:42px!important;height:42px!important}.seat.j img{width:58px!important;height:58px!important}.seat i{display:none!important}
- .card{flex-basis:118px!important;height:150px!important}.hand{min-height:160px!important}.card .kw{font-size:10px}
+ .card{flex-basis:118px!important;height:150px!important}.hand{min-height:160px!important}.card .kw{font-size:10.5px}
  .desk{gap:5px!important;padding:8px!important}.desk .nm{font-size:16px!important}.desk .acc img{width:40px!important;height:40px!important}.desk .table{display:none!important}
  .zone{grid-template-columns:repeat(4,minmax(0,60px))!important}
  .judge{margin:3px 0!important}.bubble{font-size:12.5px!important;min-height:40px!important}
@@ -243,7 +252,7 @@ body{background:#120a06;display:flex;justify-content:center}
 @media (min-width:700px) and (max-aspect-ratio:1/1){
  #app{max-width:1000px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto auto 1fr auto auto;grid-template-areas:"top top" "bench bench" "deskP deskD" "say say" "board board" "bar bar" "hand hand";column-gap:10px}
  .top{grid-area:top}.judge{grid-area:say;margin:6px 10px}.judge .ava{display:none}.board{grid-area:board}.handbar{grid-area:bar}.hand{grid-area:hand;justify-content:center;flex-wrap:wrap;overflow:visible}
- .card{flex-basis:128px;height:182px}.bubble{font-size:14px}
+ .card{flex-basis:136px;height:190px}.card .kw{font-size:12px}.card .nm{font-size:13.5px}.bubble{font-size:14px}
  .bench{grid-area:bench;display:flex!important;justify-content:center;gap:12px;margin:0 auto;padding:8px 20px 0;background:linear-gradient(#8a5530,#5b3218);border:4px solid #1a0e06;border-bottom-width:9px;border-radius:16px 16px 6px 6px}
  .seat{display:flex;flex-direction:column;align-items:center;gap:3px;padding-bottom:7px}.seat img{width:60px;height:60px;border-radius:50%;border:3px solid var(--ink);background:#fff;object-fit:cover;object-position:50% 20%}
  .seat.j img{width:80px;height:80px;border-color:var(--gold)}.seat b{font-size:10px;font-weight:800;background:var(--paper);border:2px solid var(--ink);border-radius:6px;padding:1px 6px}.seat i{display:none}
@@ -260,7 +269,7 @@ body{background:#120a06;display:flex;justify-content:center}
   grid-template-areas:"top top top" "bench bench bench" "deskP say deskD" "deskP board deskD" "deskP bar deskD" "hand hand hand";column-gap:10px}
  .top{grid-area:top}.judge{grid-area:say;margin:4px 0 6px}.judge .ava{display:none}.board{grid-area:board;padding:0}.handbar{grid-area:bar;padding:6px 0 2px}
  .hand{grid-area:hand;justify-content:center;overflow:visible;min-height:200px}
- .card{flex-basis:132px;height:188px}
+ .card{flex-basis:140px;height:196px}.card .kw{font-size:12.5px}.card .nm{font-size:14px}
  .bubble{font-size:14px;min-height:50px}
  .zone{grid-template-columns:repeat(4,minmax(0,82px));justify-content:center}
  .bench{grid-area:bench;display:flex;justify-content:center;align-items:flex-end;gap:14px;margin:0 auto;padding:10px 26px 0;background:linear-gradient(#8a5530,#5b3218);border:4px solid #1a0e06;border-bottom-width:10px;border-radius:18px 18px 6px 6px;box-shadow:0 6px 0 #000,inset 0 3px 0 rgba(255,255,255,.15)}
@@ -347,7 +356,7 @@ body{background:#120a06;display:flex;justify-content:center}
  <div class="handbar"><span class="clock" id="clock"></span><span class="hint" id="hint"></span><button class="btn red" id="goBtn">KLAR</button></div>
  <div class="hand" id="hand"></div>
  <div id="menu"></div>
- <div id="rotate"><div class="ph"></div><div id="rotT">Vrid telefonen till stående läge</div></div>
+ <div id="cz" onclick="this.classList.remove('show')"></div><div id="rotate"><div class="ph"></div><div id="rotT">Vrid telefonen till stående läge</div></div>
  <div class="ticker" id="ticker"></div>
  <div class="toast" id="toast"></div>
  <div class="stamp" id="stamp"></div>
@@ -765,7 +774,7 @@ function tyBadge(c){const t=TYI[c.ty]||TYI.GEN;if(c.id==="arthur")return `<div c
 function laneBar(c){if(isReact(c))return `<div class="ty" style="background:var(--gold);color:var(--ink)">⚡ ${S("REAKTION","REACTION")}</div>`;if(c.lane>=0){const L=LANEC[c.lane];return `<div class="ty" style="background:${L[0]};color:#fff;text-shadow:1px 1px 0 #000">${L[1]} ${S("BARA","ONLY")} ${tx(REKN[c.lane])}</div>`}return `<div class="ty">★ ${S("VALFRI BANA","ANY LANE")}</div>`}
 const TYN={VIT:["Vittne","Witness"],TEK:["Teknisk","Technical"],OMS:["Omständighet","Circumstance"],TRO:["Trovärdighet","Credibility"],MET:["Metodkritik","Method"],ALT:["Alternativ förklaring","Alternative"],GEN:["Allmänt","General"],SP:["Specialkort","Special"]};
 function cardHTML(c,i,cls){const kw=tx(KW[c.kw])||"";const pw=c.kw==="osaker"?(c.pow-2)+"–"+(c.pow+2):c.pow;
- const rx=isReact(c);return `<div class="card ${c.side} ${cls||""} ${rx?"react":""}" data-i="${i}"><div class="cost">${rx?"⚡":c.cost}</div>${rx?"":`<div class="pow">${pw}</div>`}<div class="art">${artOf(c)}</div>${tyBadge(c)}<div class="nm">${tx(c.name)}</div><div class="kw">${kw||tx(c.text)}</div>${laneBar(c)}</div>`}
+ const rx=isReact(c);return `<div class="card ${c.side} ${cls||""} ${rx?"react":""}" data-i="${i}"><div class="cost">${rx?"⚡":c.cost}</div>${rx?"":`<div class="pow">${pw}</div>`}<div class="art">${artOf(c)}</div>${tyBadge(c)}${cls&&cls.includes("sel")?`<div class="zm" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation();zoomHand(${i})">🔍</div>`:""}<div class="nm">${tx(c.name)}</div><div class="kw">${kw||tx(c.text)}</div>${laneBar(c)}</div>`}
 function chipHTML(x,s,extra){const c=x.c,t=TYI[c.ty]||TYI.GEN;return `<div class="chip ${s} ${x.struck?"struck":""} ${extra||""}" data-uid="${c.uid||""}"><div class="ti" style="background:${t[1]}">${t[0]}</div>${artOf(c)}<div class="pv">${x.pow}</div></div>`}
 /* ===== RENDER ===== */
 function seatHTML(img,name,role,cls){return `<div class="seat ${cls||""}"><img src="${img}" alt=""><b>${name}</b><i>${role}</i></div>`}
@@ -792,7 +801,7 @@ function render(){if(!G)return;syncDesks();const me=myRole(),them=opp(me);
   <div class="zone">${mine}</div></div>`}).join("");
  const left=energy(G)-spent(G,me);$("clock").textContent=`⏱ ${left}/${energy(G)}`;
  const h=G.hand[me];$("hand").innerHTML=h.map((c,i)=>cardHTML(c,i,(UI.sel===i?"sel":"")+(c.cost>left?" dis":"")+(UI.glow===i?" hl":""))).join("")||`<div class="hint" style="padding:20px">${S("Inga kort på handen.","No cards in hand.")}</div>`;
- $("hint").textContent=UI.busy?"":selC?S("Tryck på ett rekvisit (bana) ↑","Tap an element (lane) ↑"):S("Dra eller tryck ett kort till en bana. Tryck KLAR när du är färdig.","Drag or tap a card onto a lane. Press DONE when ready.");
+ $("hint").textContent=UI.busy?"":selC?S("Tryck på ett rekvisit (bana) ↑","Tap an element (lane) ↑"):S("Dra eller tryck ett kort till en bana. Håll in ett kort för att förstora.","Drag or tap a card onto a lane. Hold a card to zoom in.");
  const gb=$("goBtn");gb.textContent=S("KLAR","DONE");gb.disabled=UI.busy;gb.className="btn "+(me==="P"?"red":"blue")+(UI.ts==="go"?" hl":"")}
 /* ===== INPUT ===== */
 window.tapCard=i=>{if(UI.busy)return;const c=G.hand[myRole()][i];if(!c)return;if(isReact(c)){toast(c.kw==="obj"?S("⚡ Spelas direkt när motpartens kort vänts.","⚡ Played right after the other side's cards are revealed."):S("⚡ Spelas när motparten invänder.","⚡ Played when the other side objects."));return}
@@ -803,11 +812,20 @@ window.tapLane=l=>{if(UI.busy||UI.sel<0)return;const s=myRole(),c=G.hand[s][UI.s
  UI.busy=true;render();puzzle(c,q=>{UI.busy=false;const j=G.hand[s].indexOf(c);if(j>=0)place(G,s,j,l,q);render();
   if(tut){UI.ts="go";render();coach(q?S("Övertygande! Tryck nu KLAR. Försvaret har valt i hemlighet. Sedan vänds allt samtidigt.","Convincing! Now press DONE. The defense has chosen in secret. Then everything is revealed at once."):S("Lite svajigt, men kortet ligger där. Tryck nu KLAR. Sedan vänds allt samtidigt.","A bit shaky, but the card is down. Now press DONE. Then everything is revealed at once."),"#goBtn",null,true)}})};
 window.unplaceUI=k=>{if(UI.busy)return;unplace(G,myRole(),k);sfxp("pick");render()};
+function findCard(uid){for(const L of G.lanes)for(const s of ["P","D"])for(const x of L[s])if(String(x.c.uid)===String(uid))return x;return null}
+window.zoomCard=(c,pow)=>{if(!c)return;const z=$("cz");const cc=Object.assign({},c);if(pow!==undefined&&pow!==null)cc.pow=pow;
+ const kw=tx(KW[c.kw])||"";const extra=kw&&c.text&&tx(c.text)&&tx(c.text)!==kw?`<div class="czx">${tx(c.text)}</div>`:"";
+ z.innerHTML=cardHTML(cc,-1,"")+extra+`<div class="czh">${S("Tryck för att stänga","Tap to close")}</div>`;z.classList.add("show");sfxp&&sfxp("pick")};
+window.zoomHand=i=>{const c=G.hand[myRole()][i];if(c)zoomCard(c)};
+addEventListener("contextmenu",e=>{const h=e.target.closest("#hand .card"),ch=e.target.closest(".chip");if(h){e.preventDefault();zoomHand(+h.dataset.i)}else if(ch&&ch.dataset.uid){e.preventDefault();const x=findCard(ch.dataset.uid);if(x)zoomCard(x.c,x.pow)}});
+(function chipPress(){let t=null;addEventListener("pointerdown",e=>{const ch=e.target.closest(".chip");if(!ch||!ch.dataset.uid)return;t=setTimeout(()=>{t=null;const x=findCard(ch.dataset.uid);if(x)zoomCard(x.c,x.pow)},450)});
+ const cl=()=>{if(t){clearTimeout(t);t=null}};addEventListener("pointerup",cl);addEventListener("pointercancel",cl);
+ addEventListener("click",e=>{const ch=e.target.closest(".chip");if(ch&&ch.dataset.uid&&!ch.closest(".modal,#pz")&&!ch.onclick){const x=findCard(ch.dataset.uid);if(x)zoomCard(x.c,x.pow)}})})();
 (function dragInit(){let st=null,gh=null;const hand=$("hand");
- hand.addEventListener("pointerdown",e=>{const el=e.target.closest(".card");if(!el||UI.busy)return;st={i:+el.dataset.i,x:e.clientX,y:e.clientY,el,moved:false}});
- addEventListener("pointermove",e=>{if(!st)return;if(!st.moved&&Math.hypot(e.clientX-st.x,e.clientY-st.y)>12){st.moved=true;UI.sel=st.i;render();gh=document.createElement("div");gh.className="drag";gh.innerHTML=cardHTML(G.hand[myRole()][st.i],st.i,"");document.body.appendChild(gh)}
+ hand.addEventListener("pointerdown",e=>{const el=e.target.closest(".card");if(!el||UI.busy||e.target.closest(".zm"))return;st={i:+el.dataset.i,x:e.clientX,y:e.clientY,el,moved:false};const me=st;me.lp=setTimeout(()=>{if(st===me&&!me.moved){me.zoomed=true;zoomHand(me.i)}},480)});
+ addEventListener("pointermove",e=>{if(!st)return;if(!st.moved&&!st.zoomed&&Math.hypot(e.clientX-st.x,e.clientY-st.y)>12){st.moved=true;clearTimeout(st.lp);UI.sel=st.i;render();gh=document.createElement("div");gh.className="drag";gh.innerHTML=cardHTML(G.hand[myRole()][st.i],st.i,"");document.body.appendChild(gh)}
   if(gh){gh.style.left=e.clientX+"px";gh.style.top=e.clientY+"px"}});
- addEventListener("pointerup",e=>{if(!st)return;const s=st;st=null;if(gh){gh.remove();gh=null;const t=document.elementFromPoint(e.clientX,e.clientY),ln=t&&t.closest(".lane");if(ln)tapLane(+ln.dataset.l);else{UI.sel=-1;render()}}else tapCard(s.i)})})();
+ addEventListener("pointerup",e=>{if(!st)return;const s=st;st=null;clearTimeout(s.lp);if(s.zoomed)return;if(gh){gh.remove();gh=null;const t=document.elementFromPoint(e.clientX,e.clientY),ln=t&&t.closest(".lane");if(ln)tapLane(+ln.dataset.l);else{UI.sel=-1;render()}}else tapCard(s.i)})})();
 $("goBtn").onclick=()=>{if(UI.busy)return;if((UI.ts==="card"||UI.ts==="lane")&&!UI.passWarn){UI.passWarn=1;toast(S("Lägg ett kort, eller tryck KLAR igen för att avstå.","Play a card, or press DONE again to pass."));return}if(UI.ts==="card"||UI.ts==="lane"){UI.ts="";UI.passWarn=0}if(UI.ts==="go")UI.ts="";UI.sel=-1;hideCoach(true);nextPlanner()};
 /* ===== MINI PUZZLES ===== */
 const SWAP={sv:["elva","natten","blå","grannen","katten","fredag","röd","sju","källaren","hunden","vänster","tolv","paraplyet","bussen"],en:["eleven","night","blue","neighbour","cat","friday","red","seven","cellar","dog","left","twelve","umbrella","bus"]};
