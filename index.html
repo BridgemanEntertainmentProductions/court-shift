@@ -297,6 +297,22 @@ body{background:#120a06;display:flex;justify-content:center}
  .marthur img{width:100px;height:100px}.marthur span{font-size:14px;max-width:220px}
  .toast{bottom:240px}
 }
+.duel-reveal{position:absolute;inset:0;z-index:35;display:grid;place-items:center;padding:12px;background:#140e0ad9;color:#fff4db}
+.duel-reveal[hidden]{display:none}
+.duel-panel{width:min(100%,560px);max-height:100%;overflow:auto;padding:12px 16px;border:2px solid #d5ab62;border-radius:16px;background:linear-gradient(#332217,#1f1713);text-align:center;box-shadow:0 12px 30px #0008}
+.duel-panel h2{margin:0 0 8px;font:24px var(--display);letter-spacing:1px;color:#ffd680}
+.duel-faces,.duel-exchange{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.duel-counsel{margin:0;font-size:12px;font-weight:800}
+.duel-portrait{display:block;width:clamp(54px,14vh,130px);aspect-ratio:1;object-fit:cover;margin:0 auto 4px;border:3px solid currentColor;border-radius:12px}
+.duel-counsel.P,.duel-side.P{color:#ffb1a7}.duel-counsel.D,.duel-side.D{color:#b6d6ff}
+.duel-lane{margin-top:7px;padding-top:5px;border-top:1px solid #d5ab6266}
+.duel-lane h3{margin:0 0 3px;font-size:12px;color:#ffd680}
+.duel-side{min-width:0;font-size:12px;line-height:1.2}
+.duel-card{padding:3px 4px;margin:2px 0;border-radius:5px;background:#ffffff13;overflow-wrap:anywhere;animation:duel-enter .24s ease-out both}
+.duel-exchange>div:last-child .duel-card{--duel-entry:14px}
+.duel-delta{font-weight:800;font-variant-numeric:tabular-nums}
+@keyframes duel-enter{from{opacity:0;transform:translateX(var(--duel-entry,-14px))}}
+@media(prefers-reduced-motion:reduce){.duel-card{animation:none}}
 .nightsky{position:absolute;inset:0 0 30% 0;animation:fadeout 2.2s ease-in .8s forwards}
 .star{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;animation:twinkle 1s ease-in-out infinite alternate}
 .glow{position:absolute;inset:0;background:linear-gradient(to top,#FF7A3D 8%,#FFB03B 26%,#FFE08A 44%,#9AD7FF 72%,#2F7BFF 100%);opacity:0;animation:glow 3.4s ease-out .3s forwards}
@@ -358,6 +374,7 @@ body{background:#120a06;display:flex;justify-content:center}
  <div id="menu"></div>
  <div id="cz" onclick="this.classList.remove('show')"></div><div id="rotate"><div class="ph"></div><div id="rotT">Vrid telefonen till stående läge</div></div>
  <div class="ticker" id="ticker"></div>
+ <div class="duel-reveal" id="duelReveal" hidden></div>
  <div class="toast" id="toast"></div>
  <div class="stamp" id="stamp"></div>
  <div class="coach" id="coach"><img id="coachImg" alt=""><div class="ctx"><b>Arthur C. Bara</b><span id="coachT"></span><br><button class="btn mint" id="coachOk">OK!</button></div></div>
@@ -895,7 +912,7 @@ function puzzle(c,cb,lbl){const kind=pzKind(c),box=$("pzb"),T={word:11000,timeli
   box.querySelectorAll(".tile").forEach(el=>el.onclick=()=>{if(done)return;const ch=letters[+el.dataset.j].ch;if(ch===word[got.length]){slots[got.length].textContent=ch;got+=ch;el.classList.add("used");sfxp("pick");if(got===word)finish(true)}else shake(el)})}
  $("pz").classList.add("show");raf=requestAnimationFrame(tick)}
 /* ===== FLOW ===== */
-function home(){G=null;UI.busy=true;UI.ts="";UI.glow=-1;hideCoach(true);closeCurtain();closeModal();try{setTrack("puzzle")}catch(e){}
+function home(){G=null;$("duelReveal").hidden=true;UI.busy=true;UI.ts="";UI.glow=-1;hideCoach(true);closeCurtain();closeModal();try{setTrack("puzzle")}catch(e){}
  const xp=save.xp||0,r=rankOf(xp),nx=RANKS.find(x=>x[0]>xp);
  $("menu").innerHTML=`<div class="mhero"><div class="presents">BRIDGEMAN ENTERTAINMENT ${S("PRESENTERAR","PRESENTS")}</div>
  <div class="coinwrap"><div class="coin"><div class="cf P"><img src="${CF.granit}" alt=""><b>${S("ÅKLAGARE","PROSECUTOR")}</b></div><div class="cf D"><img src="${CF.filur}" alt=""><b>${S("FÖRSVARARE","DEFENSE")}</b></div></div><div class="coinsh"></div></div>
@@ -958,11 +975,38 @@ function describe(e){const L=tx(REKN[e.l]),N=e.c?tx(e.c.name):"",W=SIDE[e.s]();
   case"arthurClash":return {txt:S("🕵️ Båda sidor kallade Arthur! Åklagaren lägger fram sin bevisning först, så han vittnar för åklagaren.","🕵️ Both sides called Arthur! The prosecution presents its evidence first, so he testifies for the prosecution."),st:"ARTHUR!"};
   case"arthurGone":return {txt:S(`🕵️ Arthur vittnar för ${W.toLowerCase()}. Han kan inte vittna för båda sidor${e.had?", så motpartens Arthur-kort försvinner":""}.`,`🕵️ Arthur testifies for ${W.toLowerCase()}. He can't testify for both sides${e.had?", so the other side's Arthur card is removed":""}.`)};
   case"flip":return {txt:S(`🔄 Vänd på steken! ${tx(e.x.c.name)} på ${L} hjälper nu ${W.toLowerCase()}.`,`🔄 Turn the tables! ${tx(e.x.c.name)} on ${L} now helps ${W.toLowerCase()}.`),st:S("VÄND PÅ STEKEN!","TABLES TURNED!"),hit:e.x.c.uid}}}
-function doReveal(){const ev=reveal(G);G.lastRev=G.turn;sfxp("scene");UI.planner=G.mode==="hot"?"P":G.seat.A;render();
+function showDuel(game, pending, before, done){
+ const roles=game.mode==="hot"?["P","D"]:[game.seat.A,opp(game.seat.A)];
+ const lanes=REKN.map((name,l)=>({
+  name,
+  cards:roles.map(r=>pending[r].filter(p=>p.l===l).map(p=>p.c)),
+  delta:roles.map((r,i)=>power(game,r,l)-before[i][l])
+ })).filter(l=>l.cards.some(cards=>cards.length)||l.delta.some(Boolean));
+ if(!lanes.length)return done();
+ const swing=lanes.reduce((sum,l)=>sum+l.delta[0]-l.delta[1],0);
+ const face=(role,i)=>{
+  const base=role==="P"?"granit":"filur",advantage=i===0?swing:-swing;
+  const name=role==="P"?"Alexander Granit":"Daniel Filur";
+  return `<figure class="duel-counsel ${role}"><img class="duel-portrait" src="${CF[base+(advantage<0?"Sad":advantage>0?"Obj":"")]||CF[base]}" alt=""><figcaption>${name}</figcaption></figure>`;
+ };
+ const side=(cards,delta,role)=>`<div class="duel-side ${role}">${cards.map(c=>`<div class="duel-card">${tx(c.name)}</div>`).join("")}<span class="duel-delta">${delta>0?"+":delta<0?"−":""}${Math.abs(delta)}</span></div>`;
+ const scene=$("duelReveal");
+ scene.innerHTML=`<section class="duel-panel"><h2>${S("Korten avslöjas","Cards revealed")}</h2>
+  <div class="duel-faces">${roles.map(face).join("")}</div>
+  ${lanes.map(l=>`<div class="duel-lane"><h3>${tx(l.name)}</h3><div class="duel-exchange">${roles.map((r,i)=>side(l.cards[i],l.delta[i],r)).join("")}</div></div>`).join("")}</section>`;
+ scene.hidden=false;
+ setTimeout(()=>{if(G!==game)return;scene.hidden=true;done()},1500+250*(lanes.length-1));
+}
+function doReveal(){
+ const game=G,pending={P:G.pend.P.slice(),D:G.pend.D.slice()};
+ const roles=G.mode==="hot"?["P","D"]:[G.seat.A,opp(G.seat.A)];
+ const before=roles.map(r=>G.lanes.map((_,l)=>power(G,r,l)));
+ const ev=reveal(G);G.lastRev=G.turn;sfxp("scene");UI.planner=G.mode==="hot"?"P":G.seat.A;render();
  const msgs=ev.map(describe).filter(Boolean);const played=ev.filter(e=>e.t==="play").length;
  if(!msgs.length)msgs.push({txt:played?S(`🂠 Korten vänds. ${played} kort på bordet.`,`🂠 Cards revealed. ${played} card(s) placed.`):S("Ingen lade fram något den här rundan.","Nobody presented anything this round.")});
- let k=0;const step=()=>{if(k<msgs.length){const m=msgs[k++];$("ticker").innerHTML=`<div>${m.txt}</div>`;if(m.st)stamp(m.st,"");if(m.hit){const el=document.querySelector(`.chip[data-uid="${m.hit}"]`);el&&el.classList.add("hit")}setTimeout(step,1700)}
-  else{$("ticker").innerHTML="";reactPhase(afterReveal)}};setTimeout(step,500)}
+ let k=0;const step=()=>{if(G!==game)return;if(k<msgs.length){const m=msgs[k++];$("ticker").innerHTML=`<div>${m.txt}</div>`;if(m.st)stamp(m.st,"");if(m.hit){const el=document.querySelector(`.chip[data-uid="${m.hit}"]`);el&&el.classList.add("hit")}setTimeout(step,1700)}
+  else{$("ticker").innerHTML="";reactPhase(afterReveal)}};
+ showDuel(game,pending,before,()=>setTimeout(step,500))}
 function afterReveal(){if(UI.tut&&!UI.seen.r1){UI.seen.r1=1;return coach(S("Så funkar det: högst styrka vinner en bana. Du måste leda på ALLA tre när domen faller. Försvaret slår tillbaka med taktiker som fäller vissa typer av bevis. Sprid ut dig och var svår att läsa!","Here's how it works: highest strength wins a lane. You must lead ALL three when the verdict comes. The defense strikes back with tactics that break certain kinds of evidence. Spread out and be hard to read!"),"#board",afterReveal)}
  if(G.turn===LUNCH_AFTER)return lunch();if(G.turn===TURNS)return closingPhase();endTurn(G);startTurn()}
 /* ===== REACTIVE OBJECTIONS ===== */
