@@ -453,7 +453,9 @@ const EVT={sv:["Grannen hörde en smäll","Lampan släcktes","En bil startade","
 const ODD=[["🍪","🥠"],["🐧","🐦"],["🔑","🗝️"],["🍰","🧁"],["👞","👟"],["🕶️","👓"],["🎩","👒"],["🧤","🧦"],["🍩","🥯"],["☂️","🌂"]];
 const CNT=["👣","🔑","🧤","🔍","🧦"];
 const hm=m=>String(Math.floor(m/60)%24).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
-function puzzle(c,cb,lbl){const kind=pzKind(c),box=$("pzb"),T={word:11000,timeline:10000,memory:7500,pair:9000,clock:9000,odd:10000}[kind]||8000;let done=false,start=performance.now(),raf;
+function puzzle(c,cb,lbl){const kind=pzKind(c),box=$("pzb"),T={word:11000,timeline:10000,memory:7500,pair:9000,clock:9000,odd:10000}[kind]||8000;
+ let done=false,start=null,raf;
+ const canAnswer=()=>!done&&start!==null&&performance.now()>=start;
  $("ticker").innerHTML="";
  const head=(title,sub)=>`<div class="pzh"><div class="art">${artOf(c)}</div><div><b>${title}</b><span>${tx(c.name)} · ${sub}</span></div></div><div class="pzt"><i id="pzbar"></i></div>`;
  const finish=ok=>{if(done)return;done=true;cancelAnimationFrame(raf);sfxp(ok?"ok":"bad");
@@ -461,11 +463,11 @@ function puzzle(c,cb,lbl){const kind=pzKind(c),box=$("pzb"),T={word:11000,timeli
   const TL={1.25:[S("BLIXTSNABBT! Extra styrka","LIGHTNING FAST! Extra strength"),"ok gold"],1:[S("ÖVERTYGANDE! Full styrka","CONVINCING! Full strength"),"ok"],.8:[S("STABILT. Något svagare","SOLID. Slightly weaker"),"ok mid"],.6:[S("LÅNGSAMT... svagare","SLOW... weaker"),"mid"],0:[S("SVAJIGT... halv styrka, ingen effekt","SHAKY... half strength, no effect"),"bad"]}[q];
   box.insertAdjacentHTML("beforeend",`<div class="pzr ${lbl?(ok?"ok":"bad"):TL[1]}">${lbl?lbl[ok?0:1]:TL[0]}</div>`);
   setTimeout(()=>{$("pz").classList.remove("show");PZ=null;cb(q)},lbl?850:1100)};
- PZ={answer:ok=>finish(ok),kind};
+ PZ={answer:ok=>{if(canAnswer())finish(ok)},kind};
  const shake=el=>{el.animate([{transform:"translateX(-5px)"},{transform:"translateX(5px)"},{transform:"none"}],{duration:200});start-=1200;sfxp("bad")};
  const tick=()=>{const f=Math.min(1,1-(performance.now()-start)/T),b=$("pzbar");if(b)b.style.transform=`scaleX(${Math.max(0,f)})`;if(f<=0)return finish(false);raf=requestAnimationFrame(tick)};
  const choose=(opts,right,big)=>{const sh=opts.map(o=>[o,Math.random()]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]);return `<div class="opts">${sh.map(o=>`<div class="opt ${big?"":"sm"}" data-o="${o}">${o}</div>`).join("")}</div>`};
- const bindOpts=right=>box.querySelectorAll(".opt").forEach(el=>el.onclick=()=>finish(el.dataset.o===right));
+ const bindOpts=right=>box.querySelectorAll(".opt").forEach(el=>el.onclick=()=>{if(canAnswer())finish(el.dataset.o===right)});
  if(kind==="contra"||kind==="flaw"){let src=tx(c.text);if(kind==="flaw")src=tx(pick(C.ev.map(r=>[r[4],r[5]])));
   const words=src.replace(/[.,:!?"']/g,"").split(" ");const cand=words.map((w,i)=>[w,i]).filter(([w])=>w.length>=3);const [w0,k]=pick(cand.length?cand:words.map((w,i)=>[w,i]));
   let rep=pick(SWAP[LANG]);while(rep.toLowerCase()===w0.toLowerCase())rep=pick(SWAP[LANG]);
@@ -473,18 +475,18 @@ function puzzle(c,cb,lbl){const kind=pzKind(c),box=$("pzb"),T={word:11000,timeli
   box.innerHTML=head(kind==="flaw"?S("HITTA LUCKAN!","FIND THE FLAW!"):S("HITTA MOTSÄGELSEN!","SPOT THE CONTRADICTION!"),S("tryck på ordet som ändrats","tap the word that changed"))+
   `<div class="pzq">${kind==="flaw"?S("Protokollet:","The record:"):S("Vittnet i förhöret:","The witness in the interview:")}</div><div class="sent">${words.join(" ")}</div><div class="pzq">${S("Vittnet i rätten:","The witness in court:")}</div>
   <div class="sent tapme">${b.map((w,i)=>`<span data-i="${i}">${w}</span>`).join(" ")}</div>`;
-  box.querySelectorAll(".tapme span").forEach(el=>el.onclick=()=>finish(+el.dataset.i===k))}
+  box.querySelectorAll(".tapme span").forEach(el=>el.onclick=()=>{if(canAnswer())finish(+el.dataset.i===k)})}
  else if(kind==="match"){const tgt=Array.from({length:3},()=>pick(SYM));const opts=[tgt.join("")];
   while(opts.length<4){const o=[...tgt];const j=Math.random()*3|0;let r=pick(SYM);while(r===o[j])r=pick(SYM);o[j]=r;const st=o.join("");if(!opts.includes(st))opts.push(st)}
   box.innerHTML=head(S("MATCHA SPÅRET!","MATCH THE TRACE!"),S("hitta exakt samma spår","find the exact same trace"))+`<div class="target">${tgt.join("")}</div>`+choose(opts,0,1);bindOpts(tgt.join(""))}
  else if(kind==="memory"){const tgt=Array.from({length:4},()=>pick(SYM)),key=tgt.join("");const opts=[key];
   while(opts.length<4){const o=[...tgt];const j=Math.random()*4|0;let r=pick(SYM);while(r===o[j])r=pick(SYM);o[j]=r;const st=o.join("");if(!opts.includes(st))opts.push(st)}
-  box.innerHTML=head(S("MINNESBILDEN!","THE MEMORY!"),S("titta noga, sedan försvinner den","look closely, then it vanishes"))+`<div class="target" id="memT">${key}</div><div id="memO" style="visibility:hidden">${choose(opts,0,1)}</div>`;
-  start+=1800;setTimeout(()=>{if(done)return;const t=$("memT");if(t){t.textContent="❓❓❓❓";$("memO").style.visibility="visible"}},1800);bindOpts(key)}
+  box.innerHTML=head(S("MINNESBILDEN!","THE MEMORY!"),S("titta noga, sedan försvinner den","look closely, then it vanishes"))+`<div class="target" id="memT" style="visibility:hidden">${key}</div><div id="memO" style="visibility:hidden">${choose(opts,0,1)}</div>`;
+  bindOpts(key)}
  else if(kind==="timeline"){const ev=[...EVT[LANG]].sort(()=>Math.random()-.5).slice(0,4);const base=18*60+(Math.random()*12|0)*15;let ts=[];while(ts.length<4){const t=base+(Math.random()*36|0)*5;if(!ts.includes(t))ts.push(t)}
   const items=ev.map((e,i)=>({e,t:ts[i]})),order=[...items].sort((a,b)=>a.t-b.t);let n=0;
   box.innerHTML=head(S("TIDSLINJEN!","THE TIMELINE!"),S("tryck i tidsordning, tidigast först","tap in time order, earliest first"))+`<div class="tl">${items.map((x,i)=>`<div class="tli" data-i="${i}"><b>${hm(x.t)}</b> ${x.e}<span></span></div>`).join("")}</div>`;
-  box.querySelectorAll(".tli").forEach(el=>el.onclick=()=>{if(done||el.classList.contains("on"))return;const x=items[+el.dataset.i];if(x===order[n]){n++;el.classList.add("on");el.querySelector("span").textContent=n;sfxp("pick");if(n===4)finish(true)}else shake(el)})}
+  box.querySelectorAll(".tli").forEach(el=>el.onclick=()=>{if(!canAnswer()||el.classList.contains("on"))return;const x=items[+el.dataset.i];if(x===order[n]){n++;el.classList.add("on");el.querySelector("span").textContent=n;sfxp("pick");if(n===4)finish(true)}else shake(el)})}
  else if(kind==="clock"){const st=17*60+(Math.random()*20|0)*15+(Math.random()*4|0)*5,d=15+(Math.random()*9|0)*5,ans=hm(st+d);
   const v=pick([[S("Bussen gick","The bus left"),S("Resan tog","The trip took"),S("När kom den fram?","When did it arrive?")],[S("Hon gick hemifrån","She left home"),S("Promenaden tog","The walk took"),S("När var hon framme?","When did she arrive?")],[S("Tårtan sattes i ugnen","The cake went in the oven"),S("Den gräddades i","It baked for"),S("När var den klar?","When was it done?")]]);
   const opts=[ans];[-10,10,-15,15,20,-5,5].sort(()=>Math.random()-.5).forEach(o=>{if(opts.length<4&&!opts.includes(hm(st+d+o)))opts.push(hm(st+d+o))});
@@ -493,21 +495,38 @@ function puzzle(c,cb,lbl){const kind=pzKind(c),box=$("pzb"),T={word:11000,timeli
   const e=pick(["🔑","👞","🧤","🔍","🐧","🎩","☂️","🕯️","🗝️","🧦","📎","✒️"]),k=Math.random()*16|0,sym=["🎩","☂️","🕯️"].includes(e);
   const v=pick([...(sym?[]:["transform:scaleX(-1)"]),"transform:rotate(16deg)","transform:scale(.8)","filter:hue-rotate(45deg) saturate(1.3)"]);
   box.innerHTML=head(S("HITTA DEN FALSKA!","FIND THE FAKE!"),S("en av dem är förfalskad","one of them is forged"))+`<div class="grid4">${Array.from({length:16},(_,i)=>`<div class="gc" data-i="${i}"><span style="display:inline-block;${i===k?v:""}">${e}</span></div>`).join("")}</div>`;
-  box.querySelectorAll(".gc").forEach(el=>el.onclick=()=>{if(done)return;if(+el.dataset.i===k)finish(true);else shake(el)})}
+  box.querySelectorAll(".gc").forEach(el=>el.onclick=()=>{if(!canAnswer())return;if(+el.dataset.i===k)finish(true);else shake(el)})}
  else if(kind==="count"){const [t,...rest]=[...CNT].sort(()=>Math.random()-.5);const n=3+(Math.random()*5|0);const cells=Array.from({length:16},(_,i)=>i<n?t:pick(rest.slice(0,2))).sort(()=>Math.random()-.5);
   const opts=[String(n)];[-2,-1,1,2].sort(()=>Math.random()-.5).forEach(o=>{if(opts.length<4&&n+o>0)opts.push(String(n+o))});
   box.innerHTML=head(S("RÄKNA SPÅREN!","COUNT THE TRACES!"),S("hur många "+t+" finns det?","how many "+t+" are there?"))+`<div class="grid4 small">${cells.map(x=>`<div class="gc">${x}</div>`).join("")}</div>`+choose(opts,0,0);bindOpts(String(n))}
  else if(kind==="pair"){const pool=[...SYM,"🔑","🧤","👣","🔍"].sort(()=>Math.random()-.5);const tw=pool[0],cells=[tw,tw,...pool.slice(1,7)].sort(()=>Math.random()-.5);let first=null;
   box.innerHTML=head(S("PARA IHOP!","MAKE THE PAIR!"),S("tryck på de två som är exakt lika","tap the two that are exactly alike"))+`<div class="grid4">${cells.map((x,i)=>`<div class="gc" data-i="${i}">${x}</div>`).join("")}</div>`;
-  box.querySelectorAll(".gc").forEach(el=>el.onclick=()=>{if(done)return;const i=+el.dataset.i;if(first===null){first=i;el.classList.add("on");sfxp("pick");return}if(first===i)return;
+  box.querySelectorAll(".gc").forEach(el=>el.onclick=()=>{if(!canAnswer())return;const i=+el.dataset.i;if(first===null){first=i;el.classList.add("on");sfxp("pick");return}if(first===i)return;
    if(cells[first]===cells[i]){el.classList.add("on");finish(true)}else{box.querySelectorAll(".gc")[first].classList.remove("on");first=null;shake(el)}})}
  else{const src=tx(c.text).replace(/[.,:!?"'()]/g,"").split(" ");const cand=src.filter(w=>/^[A-Za-zÅÄÖåäöÉé]{4,7}$/.test(w));let word=(cand.length?pick(cand):"BEVIS").toUpperCase();
   const blank=tx(c.text).replace(new RegExp(word,"i"),"_".repeat(word.length));let letters=word.split("").map((ch,i)=>({ch,i})).sort(()=>Math.random()-.5),got="";
   box.innerHTML=head(S("BYGG ORDET!","BUILD THE WORD!"),S("tryck bokstäverna i rätt ordning","tap the letters in order"))+`<div class="sent">${blank}</div><div class="slots">${word.split("").map(()=>"<i></i>").join("")}</div>
   <div class="tiles">${letters.map((x,j)=>`<div class="tile" style="animation-delay:${j*.08}s" data-j="${j}">${x.ch}</div>`).join("")}</div>`;
   const slots=box.querySelectorAll(".slots i");
-  box.querySelectorAll(".tile").forEach(el=>el.onclick=()=>{if(done)return;const ch=letters[+el.dataset.j].ch;if(ch===word[got.length]){slots[got.length].textContent=ch;got+=ch;el.classList.add("used");sfxp("pick");if(got===word)finish(true)}else shake(el)})}
- $("pz").classList.add("show");raf=requestAnimationFrame(tick)}
+  box.querySelectorAll(".tile").forEach(el=>el.onclick=()=>{if(!canAnswer())return;const ch=letters[+el.dataset.j].ch;if(ch===word[got.length]){slots[got.length].textContent=ch;got+=ch;el.classList.add("used");sfxp("pick");if(got===word)finish(true)}else shake(el)})}
+ // Keep the question readable while locking the answer controls.
+ const controls=box.querySelectorAll(".tapme,.opts,.tl,.grid4,.tiles");
+ controls.forEach(el=>{el.inert=true});
+ box.querySelector(".pzt").insertAdjacentHTML("afterend",`<button type="button" class="btn" id="pzStart">${S("STARTA NEDRÄKNINGEN","START COUNTDOWN")}</button>`);
+ const startButton=$("pzStart");
+ const beginCountdown=()=>{start=performance.now();controls.forEach(el=>{el.inert=false});raf=requestAnimationFrame(tick)};
+ startButton.onclick=()=>{
+  startButton.remove();
+  if(kind!=="memory"){beginCountdown();return}
+  const image=$("memT");
+  image.style.visibility="visible";
+  setTimeout(()=>{
+   image.textContent="❓❓❓❓";
+   $("memO").style.visibility="visible";
+   beginCountdown();
+  },1800);
+ };
+ $("pz").classList.add("show");startButton.focus({preventScroll:true})}
 /* ===== FLOW ===== */
 function home(){G=null;$("duelReveal").hidden=true;UI.busy=true;UI.ts="";UI.glow=-1;hideCoach(true);closeCurtain();closeModal();try{setTrack("puzzle")}catch(e){}
  const xp=save.xp||0,r=rankOf(xp),nx=RANKS.find(x=>x[0]>xp);
